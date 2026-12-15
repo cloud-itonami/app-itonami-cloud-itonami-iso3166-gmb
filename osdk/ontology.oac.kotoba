@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-gmb
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gmbmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-gmb")
+  (:iri-base "https://itonami.cloud/ns/gmb-market-entry-compliance#")
+
+  (class :gmb-market-entry-compliance/BusinessRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:gmb-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gmb-market-entry-compliance/entityId)
+    (:required [:gmb-market-entry-compliance/entityId :gmb-market-entry-compliance/legalName :gmb-market-entry-compliance/registrationNumber :gmb-market-entry-compliance/declaredShareCapital :gmb-market-entry-compliance/feeTier :gmb-market-entry-compliance/registrationDate :gmb-market-entry-compliance/isActive])
+    (:invariant "A BusinessRegistration must have a non-empty legalName and a registrationNumber matching the Companies Department format before any downstre")
+    (:meaning "statutory-entity"))
+
+  (class :gmb-market-entry-compliance/TaxpayerIdentification
+    (:extends [:kotoba/Resource])
+    (:implements [:gmb-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gmb-market-entry-compliance/entityId)
+    (:required [:gmb-market-entry-compliance/entityId :gmb-market-entry-compliance/tinNumber :gmb-market-entry-compliance/registrationDate :gmb-market-entry-compliance/taxCategory :gmb-market-entry-compliance/isValid])
+    (:invariant "A TaxpayerIdentification cannot be marked isValid if its tinNumber does not conform to the GRA TIN format established by Act No. 13 of 2004.")
+    (:meaning "tax-authority-record"))
+
+  (class :gmb-market-entry-compliance/ProcurementEligibility
+    (:extends [:kotoba/Resource])
+    (:implements [:gmb-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gmb-market-entry-compliance/entityId)
+    (:required [:gmb-market-entry-compliance/entityId :gmb-market-entry-compliance/procurementCategory :gmb-market-entry-compliance/eligibilityStatus :gmb-market-entry-compliance/gppaReference :gmb-market-entry-compliance/assessmentDate :gmb-market-entry-compliance/isCompliant])
+    (:invariant "An eligibilityStatus of 'eligible' requires isCompliant to be true and the associated BusinessRegistration to have an active, valid Taxpayer")
+    (:meaning "procurement-gate"))
+
+  (class :gmb-market-entry-compliance/SpecialInvestmentCertificate
+    (:extends [:kotoba/Resource])
+    (:implements [:gmb-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gmb-market-entry-compliance/entityId)
+    (:required [:gmb-market-entry-compliance/entityId :gmb-market-entry-compliance/certificateNumber :gmb-market-entry-compliance/minimumInvestmentRequired :gmb-market-entry-compliance/actualInvestment :gmb-market-entry-compliance/issueDate :gmb-market-entry-compliance/expiryDate :gmb-market-entry-compliance/meetsMinimum])
+    (:invariant "meetsMinimum must be true if and only if actualInvestment >= minimumInvestmentRequired, and the certificate must not be past its expiryDate.")
+    (:meaning "investment-gate"))
+
+  (class :gmb-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:gmb-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gmb-market-entry-compliance/entityId)
+    (:required [:gmb-market-entry-compliance/entityId :gmb-market-entry-compliance/phaseName :gmb-market-entry-compliance/phaseOrder :gmb-market-entry-compliance/startedAt :gmb-market-entry-compliance/completedAt :gmb-market-entry-compliance/isBlocking])
+    (:invariant "A phase with isBlocking set to true cannot be completed until all prerequisite phases with lower phaseOrder have completedAt set to a non-nu")
+    (:meaning "workflow-phase"))
+
+  (class :gmb-market-entry-compliance/ComplianceGovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:gmb-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :gmb-market-entry-compliance/entityId)
+    (:required [:gmb-market-entry-compliance/entityId :gmb-market-entry-compliance/engagementId :gmb-market-entry-compliance/checkResult :gmb-market-entry-compliance/failedGates :gmb-market-entry-compliance/checkedAt :gmb-market-entry-compliance/isFinal])
+    (:invariant "A checkResult of 'pass' requires failedGates to be empty and all linked BusinessRegistration, TaxpayerIdentification, ProcurementEligibility")
+    (:meaning "independent-verification"))
+
+  (relation :gmb-market-entry-compliance/hasTaxpayerIdentification
+    (:from :gmb-market-entry-compliance/BusinessRegistration)
+    (:to :gmb-market-entry-compliance/TaxpayerIdentification)
+    (:foreign-key :gmb-market-entry-compliance/entityId))
+
+  (relation :gmb-market-entry-compliance/hasProcurementEligibility
+    (:from :gmb-market-entry-compliance/BusinessRegistration)
+    (:to :gmb-market-entry-compliance/ProcurementEligibility)
+    (:foreign-key :gmb-market-entry-compliance/entityId))
+
+  (relation :gmb-market-entry-compliance/hasSpecialInvestmentCertificate
+    (:from :gmb-market-entry-compliance/BusinessRegistration)
+    (:to :gmb-market-entry-compliance/SpecialInvestmentCertificate)
+    (:foreign-key :gmb-market-entry-compliance/entityId))
+
+  (relation :gmb-market-entry-compliance/hasMarketEntryPhase
+    (:from :gmb-market-entry-compliance/BusinessRegistration)
+    (:to :gmb-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :gmb-market-entry-compliance/entityId))
+
+  (relation :gmb-market-entry-compliance/hasGovernorCheck
+    (:from :gmb-market-entry-compliance/MarketEntryPhase)
+    (:to :gmb-market-entry-compliance/ComplianceGovernorCheck)
+    (:foreign-key :gmb-market-entry-compliance/entityId))
+
+  (action :gmb-market-entry-compliance/register-business-entity
+    (:target :gmb-market-entry-compliance/BusinessRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new business or company registration record with the Companies Department, computing the fee-schedule tier from declared share capital."))
+
+  (action :gmb-market-entry-compliance/issue-taxpayer-identification
+    (:target :gmb-market-entry-compliance/TaxpayerIdentification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new TIN with the Gambia Revenue Authority under Act No. 13 of 2004 as amended by Act No. 10 of 2010."))
+
+  (action :gmb-market-entry-compliance/assess-procurement-eligibility
+    (:target :gmb-market-entry-compliance/ProcurementEligibility)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates a bidder or supplier against GPPA Procurement Act 2022 requirements and records the eligibility determination."))
+
+  (action :gmb-market-entry-compliance/grant-special-investment-certificate
+    (:target :gmb-market-entry-compliance/SpecialInvestmentCertificate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Issues a GIEPA Special Investment Certificate under the Act 2015, validating that actual investment meets the minimum-investment eligibility gate."))
+
+  (action :gmb-market-entry-compliance/advance-market-entry-phase
+    (:target :gmb-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the market-entry workflow to the next phase, verifying that all blocking prerequisites for the current phase are satisfied."))
+
+  (action :gmb-market-entry-compliance/run-compliance-governor-check
+    (:target :gmb-market-entry-compliance/ComplianceGovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Independently recomputes whether an engagement satisfies all statutory prerequisites for market entry, producing a pass/fail/conditional result."))
+
+)
