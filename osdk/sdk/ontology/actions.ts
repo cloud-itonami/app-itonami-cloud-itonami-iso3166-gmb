@@ -1,6 +1,3 @@
-export { advanceMarketEntryPhase } from './actions/advanceMarketEntryPhase.js';
-export { assessProcurementEligibility } from './actions/assessProcurementEligibility.js';
-export { grantSpecialInvestmentCertificate } from './actions/grantSpecialInvestmentCertificate.js';
-export { issueTaxpayerIdentification } from './actions/issueTaxpayerIdentification.js';
-export { registerBusinessEntity } from './actions/registerBusinessEntity.js';
-export { runComplianceGovernorCheck } from './actions/runComplianceGovernorCheck.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
